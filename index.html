@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Staermose Industry – Gæt en stykpris</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        },
+        colors: {
+          brand: {
+            50:  '#eff6ff',
+            100: '#dbeafe',
+            500: '#1d4ed8',
+            600: '#1e40af',
+            700: '#1e3a8a',
+            900: '#0f172a',
+          },
+          slatebg: '#f5f7fa',
+        },
+        boxShadow: {
+          card: '0 10px 30px -10px rgba(15, 23, 42, 0.15)',
+          soft: '0 4px 20px -6px rgba(15, 23, 42, 0.08)',
+        }
+      }
+    }
+  }
+</script>
+<style>
+  html, body { font-family: 'Inter', sans-serif; }
+  body { background-color: #f5f7fa; color: #0f172a; }
+
+  /* Custom slider */
+  .price-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    border-radius: 9999px;
+    background: linear-gradient(to right, #1e40af 0%, #1e40af var(--progress, 50%), #e2e8f0 var(--progress, 50%), #e2e8f0 100%);
+    outline: none;
+    transition: background 0.15s ease;
+  }
+  .price-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 9999px;
+    background: #ffffff;
+    border: 4px solid #1e40af;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(30, 64, 175, 0.35);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .price-slider::-webkit-slider-thumb:hover { transform: scale(1.1); }
+  .price-slider:active::-webkit-slider-thumb { transform: scale(1.15); box-shadow: 0 6px 20px rgba(30, 64, 175, 0.5); }
+
+  .price-slider::-moz-range-thumb {
+    width: 28px;
+    height: 28px;
+    border-radius: 9999px;
+    background: #ffffff;
+    border: 4px solid #1e40af;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(30, 64, 175, 0.35);
+  }
+  .price-slider::-moz-range-track {
+    height: 8px;
+    border-radius: 9999px;
+    background: #e2e8f0;
+  }
+
+  /* State transitions */
+  .state {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+  }
+  .state.active {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+    position: relative;
+  }
+
+  .stage {
+    position: relative;
+  }
+
+  /* File drop zone */
+  .dropzone {
+    transition: all 0.2s ease;
+  }
+  .dropzone:hover, .dropzone.dragover {
+    border-color: #1e40af;
+    background-color: #eff6ff;
+  }
+
+  /* Reveal animations */
+  @keyframes pop {
+    0% { transform: scale(0.8); opacity: 0; }
+    60% { transform: scale(1.05); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .pop-in { animation: pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { animation: fadeUp 0.5s ease both; }
+
+  /* Subtle grid background for product display */
+  .grid-bg {
+    background-image:
+      linear-gradient(rgba(15,23,42,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(15,23,42,0.04) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  /* Button focus ring */
+  .btn-primary:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 2px;
+  }
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- Header -->
+<header class="bg-white border-b border-slate-200">
+  <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-brand-600 flex items-center justify-center">
+        <svg viewBox="0 0 24 24" class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M3 12h3l2-7 4 14 2-7h7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="font-bold text-slate-900 tracking-tight">STAERMOSE</div>
+        <div class="text-xs text-slate-500 -mt-0.5 tracking-wider">INDUSTRY</div>
+      </div>
+    </div>
+    <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
+      <a href="#" class="hover:text-brand-600 transition">Produktion</a>
+      <a href="#" class="hover:text-brand-600 transition">Teknologi</a>
+      <a href="#" class="hover:text-brand-600 transition">Bæredygtighed</a>
+      <a href="#" class="hover:text-brand-600 transition">Kontakt</a>
+    </nav>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-6 py-10 md:py-16">
+
+  <div class="stage">
+
+    <!-- ============================ -->
+    <!-- STATE 1: The Challenge       -->
+    <!-- ============================ -->
+    <section id="state-1" class="state active">
+      <div class="text-center mb-10 fade-up">
+        <span class="inline-block px-3 py-1 rounded-full bg-brand-50 text-brand-600 text-xs font-semibold tracking-wider uppercase mb-4">
+          Interaktiv udfordring
+        </span>
+        <h1 class="text-3xl md:text-5xl font-extrabold text-slate-900 tracking-tight">
+          Kan du slå automatiseret produktion?
+        </h1>
+        <p class="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">
+          Test din viden: Hvad koster det at producere dette emne?
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6 md:gap-10 bg-white rounded-2xl shadow-card overflow-hidden">
+
+        <!-- Product visual -->
+        <div class="grid-bg p-8 md:p-12 flex items-center justify-center bg-slate-50 border-b md:border-b-0 md:border-r border-slate-200">
+          <div class="relative">
+            <div class="absolute -inset-6 bg-brand-100 rounded-full blur-3xl opacity-50"></div>
+            <svg viewBox="0 0 200 200" class="relative w-56 h-56 md:w-72 md:h-72 text-slate-700">
+              <!-- Cabinet outline -->
+              <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+                <!-- 3D box base -->
+                <path d="M40 60 L100 30 L160 60 L160 150 L100 180 L40 150 Z" fill="#cbd5e1" fill-opacity="0.4"/>
+                <path d="M40 60 L100 90 L160 60" />
+                <path d="M100 90 L100 180" />
+                <!-- panel details -->
+                <rect x="55" y="105" width="35" height="55" rx="2" fill="#94a3b8" fill-opacity="0.3"/>
+                <circle cx="72" cy="115" r="2" fill="currentColor"/>
+                <circle cx="72" cy="125" r="2" fill="currentColor"/>
+                <!-- gear -->
+                <g transform="translate(125 135)" stroke="#1e40af">
+                  <circle r="14" fill="#dbeafe"/>
+                  <circle r="5" fill="none"/>
+                  <g stroke-width="3">
+                    <line x1="0" y1="-14" x2="0" y2="-19"/>
+                    <line x1="0" y1="14" x2="0" y2="19"/>
+                    <line x1="-14" y1="0" x2="-19" y2="0"/>
+                    <line x1="14" y1="0" x2="19" y2="0"/>
+                    <line x1="-10" y1="-10" x2="-14" y2="-14"/>
+                    <line x1="10" y1="10" x2="14" y2="14"/>
+                    <line x1="-10" y1="10" x2="-14" y2="14"/>
+                    <line x1="10" y1="-10" x2="14" y2="-14"/>
+                  </g>
+                </g>
+                <!-- laser beam accent -->
+                <path d="M30 40 L70 75" stroke="#1e40af" stroke-dasharray="3 3" opacity="0.7"/>
+                <circle cx="30" cy="40" r="3" fill="#1e40af" stroke="none"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Specs & interaction -->
+        <div class="p-6 md:p-10 flex flex-col">
+          <h2 class="text-xl font-bold text-slate-900 mb-1">Emne #SM-2049</h2>
+          <p class="text-sm text-slate-500 mb-6">Industrielt kabinet – kundespecifikation</p>
+
+          <ul class="space-y-3 mb-8">
+            <li class="flex items-start gap-3 text-slate-700">
+              <svg class="w-5 h-5 text-brand-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span>Laserskåret og CNC-bukket kabinet</span>
+            </li>
+            <li class="flex items-start gap-3 text-slate-700">
+              <svg class="w-5 h-5 text-brand-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span>Materiale: 2mm Rustfri stål (304)</span>
+            </li>
+            <li class="flex items-start gap-3 text-slate-700">
+              <svg class="w-5 h-5 text-brand-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span>Processer: Skæring, buk, robotsvejsning</span>
+            </li>
+            <li class="flex items-start gap-3 text-slate-700">
+              <svg class="w-5 h-5 text-brand-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span>Seriestørrelse: 1.000 stk.</span>
+            </li>
+          </ul>
+
+          <!-- Slider -->
+          <div class="bg-slate-50 rounded-xl p-5 mb-6 border border-slate-200">
+            <div class="flex items-baseline justify-between mb-4">
+              <span class="text-sm font-medium text-slate-600">Dit gæt:</span>
+              <span class="text-2xl font-extrabold text-brand-600">
+                <span id="guess-value">175</span> DKK / stk.
+              </span>
+            </div>
+            <input id="price-slider" type="range" min="50" max="300" value="175" step="1" class="price-slider" />
+            <div class="flex justify-between mt-2 text-xs text-slate-500 font-medium">
+              <span>50 DKK</span>
+              <span>300 DKK</span>
+            </div>
+          </div>
+
+          <button id="btn-submit-guess" class="btn-primary w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-4 px-6 rounded-xl transition shadow-soft hover:shadow-card active:scale-[0.98]">
+            Afgiv mit gæt
+          </button>
+        </div>
+      </div>
+
+      <p class="text-center text-xs text-slate-400 mt-6">
+        En interaktiv demonstration fra Staermose Industry
+      </p>
+    </section>
+
+
+    <!-- ============================ -->
+    <!-- STATE 2: Reveal + Lead       -->
+    <!-- ============================ -->
+    <section id="state-2" class="state">
+      <div class="text-center mb-8">
+        <span class="inline-block px-3 py-1 rounded-full bg-brand-50 text-brand-600 text-xs font-semibold tracking-wider uppercase mb-4">
+          Resultat
+        </span>
+        <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
+          Sammenlign din pris med vores
+        </h2>
+      </div>
+
+      <!-- Reveal cards -->
+      <div class="grid md:grid-cols-2 gap-5 mb-8">
+        <div class="bg-white rounded-2xl shadow-soft p-8 border border-slate-200 pop-in">
+          <div class="text-sm font-medium text-slate-500 uppercase tracking-wider">Du gættede</div>
+          <div class="mt-3 text-5xl font-extrabold text-slate-900">
+            <span id="user-guess-display">175</span>
+            <span class="text-2xl text-slate-400 font-bold ml-1">DKK</span>
+          </div>
+          <div class="mt-2 text-sm text-slate-500">pr. stk.</div>
+        </div>
+
+        <div class="bg-brand-600 rounded-2xl shadow-card p-8 text-white pop-in relative overflow-hidden" style="animation-delay:0.15s">
+          <div class="absolute -top-10 -right-10 w-40 h-40 bg-brand-500/30 rounded-full blur-2xl"></div>
+          <div class="relative">
+            <div class="text-sm font-medium text-brand-100 uppercase tracking-wider">Staermose stykpris</div>
+            <div class="mt-3 text-5xl font-extrabold">
+              85
+              <span class="text-2xl text-brand-100 font-bold ml-1">DKK</span>
+            </div>
+            <div class="mt-2 text-sm text-brand-100">pr. stk.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Message -->
+      <div class="bg-white rounded-2xl shadow-soft border border-slate-200 p-6 md:p-8 mb-10 fade-up" style="animation-delay:0.3s">
+        <div class="flex items-start gap-4">
+          <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-brand-50 flex items-center justify-center">
+            <svg class="w-6 h-6 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-bold text-lg text-slate-900 mb-2">Overrasket?</h3>
+            <p class="text-slate-600 leading-relaxed">
+              Takket være vores fuldautomatiske fiberlasere, robotceller og døgndrift kan vi producere komplekse emner markant billigere – og grønnere med strøm fra egne solceller.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lead form -->
+      <div class="bg-white rounded-2xl shadow-card border border-slate-200 p-6 md:p-10 fade-up" style="animation-delay:0.4s">
+        <div class="text-center mb-6">
+          <h3 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">Få en pris på dit eget projekt</h3>
+          <p class="text-slate-500 mt-2">Upload din tegning – vi giver dig et tilbud inden for 24 timer.</p>
+        </div>
+
+        <form id="lead-form" class="space-y-4 max-w-2xl mx-auto">
+          <div class="grid md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1.5" for="lead-name">Navn</label>
+              <input id="lead-name" type="text" required placeholder="Dit fulde navn"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600 transition" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1.5" for="lead-company">Firma</label>
+              <input id="lead-company" type="text" required placeholder="Firmanavn"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600 transition" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1.5" for="lead-email">E-mail</label>
+            <input id="lead-email" type="email" required placeholder="navn@firma.dk"
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600 transition" />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1.5">Tegning</label>
+            <div id="dropzone" class="dropzone border-2 border-dashed border-slate-300 rounded-xl p-8 text-center cursor-pointer bg-slate-50">
+              <svg class="w-10 h-10 text-slate-400 mx-auto mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.9A5 5 0 0115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+              </svg>
+              <p class="text-slate-600 font-medium">Træk din STEP eller PDF fil her</p>
+              <p class="text-xs text-slate-400 mt-1">eller klik for at vælge en fil</p>
+              <p id="dropzone-filename" class="mt-3 text-sm font-medium text-brand-600 hidden"></p>
+            </div>
+          </div>
+
+          <button type="submit"
+            class="btn-primary w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-4 px-6 rounded-xl transition shadow-soft hover:shadow-card active:scale-[0.98] mt-2">
+            Få et uforpligtende tilbud
+          </button>
+
+          <p class="text-xs text-slate-400 text-center pt-2">
+            Vi behandler dine oplysninger fortroligt og deler dem aldrig med tredjepart.
+          </p>
+        </form>
+      </div>
+    </section>
+
+
+    <!-- ============================ -->
+    <!-- STATE 3: Success             -->
+    <!-- ============================ -->
+    <section id="state-3" class="state">
+      <div class="bg-white rounded-2xl shadow-card border border-slate-200 p-10 md:p-16 text-center max-w-2xl mx-auto">
+        <div class="w-20 h-20 rounded-full bg-green-100 mx-auto flex items-center justify-center pop-in">
+          <svg class="w-10 h-10 text-green-600" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+          </svg>
+        </div>
+        <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight mt-6 fade-up" style="animation-delay:0.2s">
+          Tak for din forespørgsel!
+        </h2>
+        <p class="text-slate-600 mt-4 text-lg leading-relaxed fade-up" style="animation-delay:0.3s">
+          Vores ingeniører kigger på din fil og vender tilbage med en skarp pris inden for 24 timer.
+        </p>
+        <button id="btn-restart" class="mt-8 inline-flex items-center gap-2 text-brand-600 hover:text-brand-700 font-semibold transition fade-up" style="animation-delay:0.4s">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582M20 20v-5h-.581M5.5 9A7 7 0 0118.418 7M18.5 15A7 7 0 015.581 17"/></svg>
+          Prøv igen
+        </button>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="border-t border-slate-200 mt-16 py-8 bg-white">
+  <div class="max-w-6xl mx-auto px-6 text-center text-sm text-slate-500">
+    © Staermose Industry · Automatiseret metalproduktion siden 1965
+  </div>
+</footer>
+
+<script>
+(function () {
+  const slider     = document.getElementById('price-slider');
+  const guessValue = document.getElementById('guess-value');
+  const userGuessDisplay = document.getElementById('user-guess-display');
+  const btnSubmit  = document.getElementById('btn-submit-guess');
+  const btnRestart = document.getElementById('btn-restart');
+  const leadForm   = document.getElementById('lead-form');
+  const dropzone   = document.getElementById('dropzone');
+  const dzFilename = document.getElementById('dropzone-filename');
+
+  const states = {
+    1: document.getElementById('state-1'),
+    2: document.getElementById('state-2'),
+    3: document.getElementById('state-3'),
+  };
+
+  function updateSliderFill() {
+    const min = Number(slider.min);
+    const max = Number(slider.max);
+    const val = Number(slider.value);
+    const pct = ((val - min) / (max - min)) * 100;
+    slider.style.setProperty('--progress', pct + '%');
+    guessValue.textContent = val;
+  }
+
+  function showState(n) {
+    Object.values(states).forEach(s => s.classList.remove('active'));
+    states[n].classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Slider
+  slider.addEventListener('input', updateSliderFill);
+  updateSliderFill();
+
+  // Submit guess -> State 2
+  btnSubmit.addEventListener('click', () => {
+    userGuessDisplay.textContent = slider.value;
+    showState(2);
+  });
+
+  // Lead form -> State 3
+  leadForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    showState(3);
+  });
+
+  // Restart -> State 1
+  btnRestart.addEventListener('click', () => {
+    leadForm.reset();
+    dzFilename.classList.add('hidden');
+    dzFilename.textContent = '';
+    slider.value = 175;
+    updateSliderFill();
+    showState(1);
+  });
+
+  // Dropzone behavior (dummy)
+  const fileInput = document.createElement('input');
+  fileInput.type = 'file';
+  fileInput.accept = '.step,.stp,.pdf,.dwg,.dxf';
+  fileInput.style.display = 'none';
+  document.body.appendChild(fileInput);
+
+  dropzone.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files && fileInput.files[0]) {
+      dzFilename.textContent = '✓ ' + fileInput.files[0].name;
+      dzFilename.classList.remove('hidden');
+    }
+  });
+
+  ['dragenter', 'dragover'].forEach(ev =>
+    dropzone.addEventListener(ev, (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    })
+  );
+  ['dragleave', 'drop'].forEach(ev =>
+    dropzone.addEventListener(ev, (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+    })
+  );
+  dropzone.addEventListener('drop', (e) => {
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      dzFilename.textContent = '✓ ' + e.dataTransfer.files[0].name;
+      dzFilename.classList.remove('hidden');
+    }
+  });
+})();
+</script>
+</body>
+</html>
